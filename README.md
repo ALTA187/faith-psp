@@ -1,52 +1,52 @@
 # FAITH: The Unholy Trinity — unofficial PSP port
 
-A small C runtime that runs the GameMaker bytecode of *FAITH: The Unholy Trinity* on the PSP,
-plus converters that prepare the data from **your own copy of the game**.
+The 8-bit horror trilogy on a real PSP. A small runtime written in C runs the game's own
+GameMaker bytecode, and Python converters prepare the data from **your own copy of the game**.
 
-**This repository contains no game assets or game data**, and no prebuilt EBOOT.
-FAITH was made by Airdorf Games and published by New Blood Interactive. This project is not
-affiliated with them. Buy the game, and do not share the converted files.
-
-## Credits
-
-- *FAITH: The Unholy Trinity* — Airdorf Games (Mason Smith), published by New Blood Interactive
-- PSP port — ALTA187, made with Claude Code
-- [SandstoneDev](https://github.com/SandstoneDev), whose [PS2RC](https://github.com/SandstoneDev/PS2RC) project inspired this port
-
-None of them endorse this port.
+> **No game files are included.** There are no assets, no game data and no prebuilt EBOOT here.
+> [Buy the game](https://store.steampowered.com/search/?term=FAITH+The+Unholy+Trinity), and do not share the converted files.
 
 ## Status
 
 | Part | Status |
 |---|---|
-| Chapter 1 | All five endings completed (by the bot, on PC) |
-| Chapter 2 | All three endings completed (by the bot, on PC); prologue untested |
-| Chapter 3 | Tested up to the middle of Day 3; Gary's compound through the endings is **untested** |
 | Real PSP | Tried and runs smoothly |
+| Chapter 1 | All five endings completed (test bot, on PC) |
+| Chapter 2 | All three endings completed (test bot, on PC); prologue untested |
+| Chapter 3 | Tested up to the middle of Day 3; Gary's compound through the endings is **untested** |
 
-The game runs at 15 FPS, which is its original speed.
+The game runs at **15 FPS**, which is its original speed, not a PSP limitation.
+
+## How it works
+
+- **The game logic is not rewritten.** A bytecode interpreter runs the original scripts.
+- **Graphics** are converted on the PC into PSP-friendly textures (`GFX.PAK`, `FONT.BIN`).
+- **Sound** is converted to IMA ADPCM and streamed from the memory stick (`SND.PAK`).
+- **Data** (code, rooms, objects) is packed into `GAME.BIN`.
 
 ## Requirements
 
+- A PSP with custom firmware, and about 300 MB free on the memory stick
 - Windows with WSL: one distro with `gcc` and `zlib` (the scripts default to `Ubuntu`, override with `HOST_WSL`),
   and one with [PSPDEV](https://github.com/pspdev/pspdev) in `/opt/pspdev`
 - Python 3 with `numpy` and `Pillow`
 - `ffmpeg` on PATH (or set `FFMPEG`)
-- A PSP with custom firmware
 
 ## Building
 
 Replace `GAME` with the game's install folder (the one containing `data.win`). Run from the repository root.
 
+**1. Build the conversion helpers** (in WSL):
+
 ```bash
-# in WSL: conversion helpers
 mkdir -p work out
 gcc -O2 tools/qoidec.c -o work/qoidec
 gcc -O2 tools/imaenc.c -o work/imaenc
 ```
 
+**2. Convert the game data** (in Windows):
+
 ```powershell
-# in Windows: convert the data
 python tools/conv_game.py GAME/data.win out/GAME.BIN src/gen_ops.h
 python tools/conv_gfx.py GAME/data.win out 0 136
 python tools/conv_gfx.py GAME/data.win out merge
@@ -54,8 +54,9 @@ python tools/conv_snd.py GAME out 0 100000
 python tools/conv_snd.py GAME out merge
 ```
 
+**3. Build the PSP program** (in the WSL distro that has PSPDEV):
+
 ```bash
-# in the WSL distro that has PSPDEV
 bash tools/psp_build.sh
 ```
 
@@ -64,14 +65,37 @@ bash tools/psp_build.sh
 Create `PSP/GAME/FAITH/` on the memory stick and put these in it:
 
 - `work/psp/EBOOT.PBP`
-- `GAME.BIN`, `MASK.PAK`, `GFX.PAK`, `FONT.BIN`, `SND.PAK` from `out/`
+- `GAME.BIN`, `MASK.PAK`, `GFX.PAK`, `FONT.BIN` and `SND.PAK` from `out/`
 - a `TEXT/` folder: all `.csv` files plus the `BR` and `SP` folders from the game folder
 
 ## Controls
 
-D-pad / analog to move, X for action, O to go back, L + R + SELECT to toggle the FPS counter.
+| Button | Action |
+|---|---|
+| D-pad / analog stick | Move |
+| X | Action / confirm |
+| O | Back (hold to skip cutscenes) |
+| L + R + SELECT | Show or hide the FPS counter |
+
+Saves are stored in the `SAVE` folder next to the game.
+
+The side artwork can be turned off in the game's menu: **Configuration → Background → None**.
+
+## Reporting bugs
+
+If the game stops, it writes `ERROR.TXT` in its folder. Please open an
+[issue](https://github.com/ALTA187/faith-psp/issues) with that file, the chapter, and what you were doing.
+Do not attach game files.
 
 ## Testing
 
 `src/bot*` holds a bot that plays the game using only button presses. It is part of the test builds
 (`psp_build.sh test`, `host_build.sh`), not the release build.
+
+## Credits
+
+- *FAITH: The Unholy Trinity* — Airdorf Games (Mason Smith), published by New Blood Interactive
+- PSP port — [ALTA187](https://github.com/ALTA187), made with [Claude Code](https://claude.com/claude-code)
+- Thanks to [SandstoneDev](https://github.com/SandstoneDev), whose [PS2RC](https://github.com/SandstoneDev/PS2RC) project inspired this port
+
+This is a fan project. It is not affiliated with or endorsed by any of the above.
