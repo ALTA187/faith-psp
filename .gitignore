@@ -1,0 +1,17 @@
+# game data and build output never go in the repository
+/work/
+/out/
+/art/
+/PSP/
+*.win
+*.dat
+*.PAK
+*.BIN
+*.PBP
+*.csv
+*.ogg
+*.wav
+*.png
+*.PNG
+*.ppm
+__pycache__/
