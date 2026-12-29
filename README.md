@@ -7,6 +7,14 @@ plus converters that prepare the data from **your own copy of the game**.
 FAITH was made by Airdorf Games and published by New Blood Interactive. This project is not
 affiliated with them. Buy the game, and do not share the converted files.
 
+## Credits
+
+- *FAITH: The Unholy Trinity* — Airdorf Games (Mason Smith), published by New Blood Interactive
+- PSP port — ALTA187, made with Claude Code
+- [SandstoneDev](https://github.com/SandstoneDev), whose [PS2RC](https://github.com/SandstoneDev/PS2RC) project inspired this port
+
+None of them endorse this port.
+
 ## Status
 
 | Part | Status |

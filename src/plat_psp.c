@@ -467,6 +467,52 @@ void test_present(const u32 *fb, u32 busy)
 }
 #endif
 
+/* credits before the game: Cross or Start skips after one second */
+static void credits(void)
+{
+    static const struct { int row; u32 color; const char *text; } c[] = {
+        {4, 0xff2020d0, "FAITH: THE UNHOLY TRINITY"},
+        {7, 0xffffffff, "A game by Airdorf Games (Mason Smith)"},
+        {9, 0xffffffff, "Published by New Blood Interactive"},
+        {13, 0xff00d0ff, "Unofficial PSP port by ALTA187"},
+        {15, 0xffc0c0c0, "Made with Claude Code"},
+        {19, 0xffffffff, "Thanks to SandstoneDev"},
+        {21, 0xffc0c0c0, "whose PS2RC project inspired this port"},
+        {26, 0xff808080, "Not affiliated with or endorsed by any of the above."},
+        {28, 0xff808080, "Please buy the game."},
+        {32, 0xff606060, "Press X to continue"},
+    };
+    pspDebugScreenInit();
+    for (unsigned i = 0; i < sizeof c / sizeof *c; i++) {
+        pspDebugScreenSetXY((68 - (int)strlen(c[i].text)) / 2, c[i].row);
+        pspDebugScreenSetTextColor(c[i].color);
+        pspDebugScreenPrintf("%s", c[i].text);
+    }
+#ifdef TESTHOOK
+    void *fb; int stride, fmt;                          /* keep a picture of it, do not wait */
+    sceDisplayWaitVblankStart();
+    sceDisplayGetFrameBuf(&fb, &stride, &fmt, PSP_DISPLAY_SETBUF_NEXTFRAME);
+    char path[300]; snprintf(path, sizeof path, "%scredits.ppm", base);
+    SceUID f = sceIoOpen(path, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
+    if (f >= 0 && fb && fmt == PSP_DISPLAY_PIXEL_FORMAT_8888) {
+        static u8 row[480 * 3];
+        sceIoWrite(f, "P6 480 272 255\n", 15);
+        const u32 *v = (const u32 *)(0x40000000 | (u32)fb);
+        for (int y = 0; y < 272; y++) {
+            for (int x = 0; x < 480; x++) { u32 p = v[y * stride + x]; row[x * 3] = p; row[x * 3 + 1] = p >> 8; row[x * 3 + 2] = p >> 16; }
+            sceIoWrite(f, row, sizeof row);
+        }
+    }
+    if (f >= 0) sceIoClose(f);
+#else
+    for (int n = 0; n < 6 * 60; n++) {
+        SceCtrlData pad; sceCtrlReadBufferPositive(&pad, 1);
+        if (n > 60 && (pad.Buttons & (PSP_CTRL_CROSS | PSP_CTRL_START))) break;
+        sceDisplayWaitVblankStart();
+    }
+#endif
+}
+
 int main(int argc, char **argv)
 {
     pspSdkDisableFPUExceptions();
@@ -485,6 +531,7 @@ int main(int argc, char **argv)
 #ifdef TESTHOOK
     test_load();
 #endif
+    credits();
     gu_setup();
     gm_main_init();
     thread("audio", audio_thread, 0x12, 16 * 1024);
