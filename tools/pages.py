@@ -7,8 +7,15 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(os.path.dirname(HERE), 'work')
-EXE = '/mnt/' + WORK[0].lower() + WORK[2:].replace('\\', '/') + '/qoidec'
 DISTRO = os.environ.get('HOST_WSL', 'Ubuntu')
+
+
+def helper(name):
+    """The C helper: tools/bin/<name>.exe on Windows if present, else the Linux build in work/ through WSL."""
+    exe = os.path.join(HERE, 'bin', name + '.exe')
+    if os.name == 'nt' and os.path.exists(exe):
+        return [exe]
+    return ['wsl.exe', '-d', DISTRO, '--', '/mnt/' + WORK[0].lower() + WORK[2:].replace(os.sep, '/') + '/' + name]
 
 
 def page(g, i):
@@ -22,6 +29,6 @@ def page(g, i):
     assert raw[:4] == b'2zoq'
     q = raw.find(b'BZh')
     data = bz2.BZ2Decompressor().decompress(raw[q:])
-    r = subprocess.run(['wsl.exe', '-d', DISTRO, '--', EXE], input=data, stdout=subprocess.PIPE, check=True)
+    r = subprocess.run(helper('qoidec'), input=data, stdout=subprocess.PIPE, check=True)
     w, h = struct.unpack_from('<HH', data, 4)
     return Image.frombytes('RGBA', (w, h), r.stdout)

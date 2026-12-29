@@ -12,11 +12,10 @@ import struct
 import subprocess
 import sys
 from gmdata import Data
-from pages import WORK, DISTRO
+from pages import WORK, helper
 
 CACHE = os.path.join(WORK, 'snd')
 FFMPEG = os.environ.get('FFMPEG', 'ffmpeg')
-ENC = '/mnt/' + WORK[0].lower() + WORK[2:].replace('\\', '/') + '/imaenc'
 
 
 def audo(g):
@@ -84,7 +83,7 @@ def encode(batch):
     if not items:
         return 0
     inp = b''.join(struct.pack('<II', r['ch'], r['n']) + r['data'] for _, r in items)
-    o = subprocess.run(['wsl.exe', '-d', DISTRO, '--', ENC], input=inp, stdout=subprocess.PIPE, check=True).stdout
+    o = subprocess.run(helper('imaenc'), input=inp, stdout=subprocess.PIPE, check=True).stdout
     p = 0
     for out, r in items:
         blocks = (r['n'] + 503) // 504 * r['ch'] * 256

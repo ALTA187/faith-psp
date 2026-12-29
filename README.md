@@ -3,8 +3,18 @@
 The 8-bit horror trilogy on a real PSP. A small runtime written in C runs the game's own
 GameMaker bytecode, and Python converters prepare the data from **your own copy of the game**.
 
-> **No game files are included.** There are no assets, no game data and no prebuilt EBOOT here.
+> **No game files are included.** There are no assets and no game data here, only this port's own program and tools.
 > [Buy the game](https://store.steampowered.com/search/?term=FAITH+The+Unholy+Trinity), and do not share the converted files.
+
+## Quick start (Windows)
+
+1. Download `faith-psp-windows.zip` from the [latest release](https://github.com/ALTA187/faith-psp/releases/latest) and unzip it.
+2. Install [Python 3](https://www.python.org/downloads/), then run `pip install numpy pillow`.
+3. Get [ffmpeg](https://ffmpeg.org/download.html) (`ffmpeg.exe`).
+4. Double-click **`FaithPSP-Converter.bat`**.
+5. Choose your game folder, your memory stick and `ffmpeg.exe`, then press **Convert**.
+
+The converter writes a ready-to-play `PSP/GAME/FAITH/` folder. No WSL or PSP toolchain is needed.
 
 ## Status
 
@@ -24,7 +34,11 @@ The game runs at **15 FPS**, which is its original speed, not a PSP limitation.
 - **Sound** is converted to IMA ADPCM and streamed from the memory stick (`SND.PAK`).
 - **Data** (code, rooms, objects) is packed into `GAME.BIN`.
 
-## Requirements
+## Building from source
+
+Only needed if you want to change the port.
+
+### Requirements
 
 - A PSP with custom firmware, and about 300 MB free on the memory stick
 - Windows with WSL: one distro with `gcc` and `zlib` (the scripts default to `Ubuntu`, override with `HOST_WSL`),
@@ -32,7 +46,7 @@ The game runs at **15 FPS**, which is its original speed, not a PSP limitation.
 - Python 3 with `numpy` and `Pillow`
 - `ffmpeg` on PATH (or set `FFMPEG`)
 
-## Building
+### Building
 
 Replace `GAME` with the game's install folder (the one containing `data.win`). Run from the repository root.
 
@@ -60,7 +74,7 @@ python tools/conv_snd.py GAME out merge
 bash tools/psp_build.sh
 ```
 
-## Installing
+### Installing by hand
 
 Create `PSP/GAME/FAITH/` on the memory stick and put these in it:
 
